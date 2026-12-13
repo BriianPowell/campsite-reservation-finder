@@ -18,11 +18,13 @@
   "prConcurrentLimit": 3,
   "packageRules": [
     {
-      "description": "Nothing merges unattended. The search workflow runs hourly against Recreation.gov with these pinned versions, and no CI runs on pull requests, so every update is reviewed (run `pytest` locally first).",
+      "description": "Approve-to-merge. Every update is a pull request that GitHub auto-merges as soon as the required approval and the `check` workflow are in place; main requires one approving review, so your approval is the gate and nothing merges without it. rebaseWhen=conflicted stops Renovate from force-pushing (which would dismiss your approval) just because main moved. camply drives the hourly searches, so read its changelog before approving.",
       "matchPackageNames": [
         "*"
       ],
-      "automerge": false
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": true
     },
     {
       "description": "One pull request for the other Python dependencies (test and template tooling). camply drives the searches and is the dependency most likely to change behaviour, so it gets its own pull request.",
@@ -47,7 +49,7 @@
       ]
     },
     {
-      "description": "A major version always gets its own pull request, labelled major.",
+      "description": "A major version always gets its own pull request, labelled major. It merges the same way as the rest: once you approve it.",
       "matchUpdateTypes": [
         "major"
       ],
@@ -56,5 +58,6 @@
         "major"
       ]
     }
-  ]
+  ],
+  "rebaseWhen": "conflicted"
 }
