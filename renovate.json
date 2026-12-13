@@ -1,0 +1,60 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices"
+  ],
+  "enabledManagers": [
+    "pip_requirements",
+    "github-actions",
+    "pre-commit"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "dependencyDashboard": {
+    "enabled": true
+  },
+  "minimumReleaseAge": "3 days",
+  "prConcurrentLimit": 3,
+  "packageRules": [
+    {
+      "description": "Nothing merges unattended. The search workflow runs hourly against Recreation.gov with these pinned versions, and no CI runs on pull requests, so every update is reviewed (run `pytest` locally first).",
+      "matchPackageNames": [
+        "*"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "One pull request for the other Python dependencies (test and template tooling). camply drives the searches and is the dependency most likely to change behaviour, so it gets its own pull request.",
+      "groupName": "python dependencies (non-major)",
+      "matchManagers": [
+        "pip_requirements"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "matchPackageNames": [
+        "!camply"
+      ]
+    },
+    {
+      "description": "One pull request for GitHub Actions and pre-commit hook updates.",
+      "groupName": "actions and hooks",
+      "matchManagers": [
+        "github-actions",
+        "pre-commit"
+      ]
+    },
+    {
+      "description": "A major version always gets its own pull request, labelled major.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "labels": [
+        "dependencies",
+        "major"
+      ]
+    }
+  ]
+}
